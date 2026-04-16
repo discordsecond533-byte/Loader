@@ -1,31 +1,25 @@
-﻿local HttpService = game:GetService("HttpService")
 local Player = game.Players.LocalPlayer
+local HWID = gethwid and gethwid() or game:GetService("RbxAnalyticsService"):GetClientId()
 
+local response = request({
+    Url = "https://dbscript.discordsecond533.workers.dev/",
+    Method = "GET",
+    Headers = {
+        ["Content-Type"] = "application/json",
+        ["X-User-Id"] = tostring(Player.UserId),
+        ["X-Username"] = Player.Name,
+        ["X-HWID"] = HWID
+    }
+})
 
-local _URL = "https://dbscript.discordsecond533.workers.dev/"
-
-
-local function Load()
-    local success, response = pcall(function()
-        return HttpService:RequestAsync({
-            Url = _URL,
-            Method = "GET",
-            Headers = { 
-                ["X-User-Id"] = tostring(Player.UserId),
-                ["X-Username"] = Player.Name, -- Sending the name here
-                ["X-HWID"] = game:GetService("RbxAnalyticsService"):GetClientId()
-            }
-        })
-    end)
-
-
-    if success and response.StatusCode == 200 then
-        local func = loadstring(response.Body)
-        if func then func() end
+if response.StatusCode == 200 then
+    local func, err = loadstring(response.Body)
+    if func then
+        func()
     else
-        warn("Access Denied. Status: " .. tostring(response and response.StatusCode or "No Connection"))
+        warn("Script Error: " .. tostring(err))
     end
+else
+    print("Failed to fetch: " .. response.StatusCode)
 end
 
-
-Load()
